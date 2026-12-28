@@ -10,36 +10,48 @@ namespace MSO_Practicum.Test.Commands
 {
     public class CRepeatUntilTest
     {
-        private static Character Start() =>
-            new Character(new Grid(), Direction.East, new Point(0, 0));
 
         [Fact]
-        public void Run_RepeatsTheBodyWhileConditionIsTrue()
+        public void Run_RepeatsUntilWallAhead()
         {
-            var c = Start();
-            var repeat = new CRepeatUntil(new WallCondition());
-            repeat.AddCommand(new CMove(1));
+            string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".txt");
+            File.WriteAllLines(path, new[] { "oo+", "ooo", "ooo" });
 
-            repeat.Run(c);
+            try
+            {
+                using var grid = new Grid();
+                grid.ReadGrid(path);
 
-            Assert.Equal(new Point(0, 0), c.position);
+                var character = new Character(grid, Direction.East, new Point(0, 0));
+                var repeat = new CRepeatUntil(new WallCondition());
+                repeat.AddCommand(new CMove(1));
+
+                repeat.Run(character);
+
+                Assert.Equal(new Point(1, 0), character.position);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
         }
 
         [Fact]
         public void Run_NestedRepeats_ExecutesInnerRepeat()
         {
-            var c = Start();
-            var inner = new CRepeat(3);
-            inner.AddCommand(new CMove(1));
+            using var grid = new Grid();
+            var character = new Character(grid, Direction.East, new Point(5, 5));
+
+            var inner = new CRepeat(2);
+            inner.AddCommand(new CMove(2));
 
             var outer = new CRepeatUntil(new EdgeCondition());
             outer.AddCommand(inner);
 
-            outer.Run(c);
+            outer.Run(character);
 
-            Assert.Equal(new Point(0, 0), c.position);
+            Assert.Equal(new Point(9, 5), character.position);
         }
-
 
         [Fact]
         public void GetCount_CountsItselfAndEveryCommand()
@@ -62,12 +74,23 @@ namespace MSO_Practicum.Test.Commands
             Assert.Equal(3, outer.CountRepeats());
         }
 
+        private sealed class StopAfterOneIteration : Condition
+        {
+            private int checks;
+
+            public bool Check(Character character) => ++checks > 1;
+        }
+
         [Fact]
         public void ToString_ReturnsCommandsSeparatedByComma()
         {
-            var repeat = new CRepeatUntil(new EdgeCondition());
+            using var grid = new Grid();
+            var character = new Character(grid, Direction.East, new Point(0, 0));
+            var repeat = new CRepeatUntil(new StopAfterOneIteration());
             repeat.AddCommand(new CMove(1));
             repeat.AddCommand(new CTurn(true));
+
+            repeat.Run(character);
 
             Assert.Equal("Move 1, Turn right.", repeat.ToString());
         }

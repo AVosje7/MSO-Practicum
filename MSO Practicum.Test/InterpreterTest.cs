@@ -60,14 +60,16 @@ namespace MSO_Practicum.Test
         [Fact]
         public void GetMetrics_SingleRepeat()
         {
-            var metrics = Load("Repeat 2\n    Move 1").GetMetrics();
+            var interpreter = Load("Repeat 2\n    Move 1");
+            var metrics = interpreter.GetMetrics(interpreter.commands);
             Assert.Equal(new List<int> { 2, 1, 1 }, metrics);
         }
 
         [Fact]
         public void GetMetrics_NestedRepeat_CountsBothRepeatsAndDepthTwo()
         {
-            var metrics = Load("Repeat 2\n    Repeat 3\n        Move 1").GetMetrics();
+            var interpreter = Load("Repeat 2\n    Repeat 3\n        Move 1");
+            var metrics = interpreter.GetMetrics(interpreter.commands);
             Assert.Equal(new List<int> { 3, 2, 2 }, metrics);
         }
     }

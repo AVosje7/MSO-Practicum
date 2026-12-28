@@ -45,7 +45,7 @@ namespace MSO_Practicum
         
         public void Run(Character character)
         {
-            while (condition.Check(character))
+            while (!condition.Check(character))
             {
                 times++;
                 foreach (Command command in commands)
