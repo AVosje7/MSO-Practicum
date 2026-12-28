@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Drawing;
 using Xunit;
 using System.Reflection.Metadata.Ecma335;
+using MSO_Practicum.Exceptions;
 
 namespace MSO_Practicum.Test
 {
@@ -70,6 +71,50 @@ namespace MSO_Practicum.Test
             Assert.Empty(results);
             Assert.Equal(new Point(0, 0), grid.character.position);
             Assert.Equal(Direction.East, grid.character.direction);
+        }
+
+        [Fact]
+        public void Move_IntoWall_ThrowsObstacleException()
+        {
+            string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".txt");
+            File.WriteAllText(path, "o+o\nooo\nooo");
+
+            try
+            {
+                using var grid = new Grid();
+                grid.ReadGrid(path);
+
+                var exception = Assert.Throws<ObstacleException>(
+                    () => grid.character.Move(1));
+
+                Assert.Equal(new Point(0, 0), exception.position);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public void Move_OffGrid_ThrowsEdgeException()
+        {
+            string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".txt");
+            File.WriteAllText(path, "ooo\nooo\nooo");
+
+            try
+            {
+                using var grid = new Grid();
+                grid.ReadGrid(path);
+
+                var exception = Assert.Throws<EdgeException>(
+                    () => grid.character.Move(3));
+
+                Assert.Equal(new Point(2, 0), exception.position);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
         }
     }
 }

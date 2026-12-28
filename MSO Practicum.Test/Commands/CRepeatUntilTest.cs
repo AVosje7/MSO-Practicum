@@ -21,8 +21,8 @@ namespace MSO_Practicum.Test.Commands
             {
                 using var grid = new Grid();
                 grid.ReadGrid(path);
+                var character = grid.character;
 
-                var character = new Character(grid, Direction.East, new Point(0, 0));
                 var repeat = new CRepeatUntil(new WallCondition());
                 repeat.AddCommand(new CMove(1));
 
@@ -40,14 +40,18 @@ namespace MSO_Practicum.Test.Commands
         public void Run_NestedRepeats_ExecutesInnerRepeat()
         {
             using var grid = new Grid();
-            var character = new Character(grid, Direction.East, new Point(5, 5));
 
+            grid.character.Move(5);       // East to (5, 0)
+            grid.character.Turn(true);    // Face South
+            grid.character.Move(5);       // To (5, 5)
+            grid.character.Turn(false);   // Face East
+
+            var character = grid.character;
             var inner = new CRepeat(2);
             inner.AddCommand(new CMove(2));
 
             var outer = new CRepeatUntil(new EdgeCondition());
             outer.AddCommand(inner);
-
             outer.Run(character);
 
             Assert.Equal(new Point(9, 5), character.position);
@@ -93,6 +97,46 @@ namespace MSO_Practicum.Test.Commands
             repeat.Run(character);
 
             Assert.Equal("Move 1, Turn right.", repeat.ToString());
+        }
+
+        [Fact]
+        public void Run_WhenConditionIsAlreadyTrue_DoesNotRunBody()
+        {
+            using var grid = new Grid();
+            var character = grid.character; // Starts at (0, 0), which is on the edge.
+
+            var repeat = new CRepeatUntil(new EdgeCondition());
+            repeat.AddCommand(new CMove(1));
+
+            repeat.Run(character);
+
+            Assert.Equal(new Point(0, 0), character.position);
+        }
+
+        [Fact]
+        public void GetMetrics_ParsedRepeatUntil_CountsIt()
+        {
+            var interpreter = new Interpreter();
+            var commands = interpreter.InterpretLines(new List<string>
+            {
+                "RepeatUntil WallAhead",
+                "    Move 1"
+            });
+
+            var metrics = interpreter.GetMetrics(commands);
+
+            Assert.Equal(new List<int> { 2, 1, 1 }, metrics);
+        }
+
+        [Fact]
+        public void InterpretLines_UnknownRepeatUntilCondition_ThrowsFormatException()
+        {
+            var interpreter = new Interpreter();
+
+            var exception = Assert.Throws<FormatException>(() =>
+                interpreter.InterpretLines(new List<string> { "RepeatUntil WallAhed" }));
+
+            Assert.Contains("line 1", exception.Message);
         }
     }
 }

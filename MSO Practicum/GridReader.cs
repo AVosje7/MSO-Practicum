@@ -8,21 +8,34 @@ namespace MSO_Practicum
         public Tile[,] GetGrid()
         {
             List<String> lines = GetLines();
-            Tile[,] tiles = new Tile[lines.Count, lines.Count]; //Assume the grid is always square
-            
-            for (int i = 0; i < lines.Count(); i++)
+            int size = lines.Count;
+
+            if (size == 0)
+                throw new FormatException("The grid file is empty.");
+
+            Tile[,] tiles = new Tile[size, size];
+
+            for (int y = 0; y < size; y++)
             {
-                for (int j = 0; j < lines[i].Length; j++)
+                if (lines[y].Length != size)
                 {
-                    char c = lines[i][j];
-                    if (c == 'o')
-                        tiles[i, j] = Tile.Empty;
-                    if (c == '+')
-                        tiles[i, j] = Tile.Wall;
-                    if (c == 'x')
-                        tiles[i, j] = Tile.Goal;
+                    throw new FormatException(
+                        $"Grid row {y + 1} has {lines[y].Length} cells; expected {size}.");
+                }
+
+                for (int x = 0; x < size; x++)
+                {
+                    tiles[y, x] = lines[y][x] switch
+                    {
+                        'o' => Tile.Empty,
+                        '+' => Tile.Wall,
+                        'x' => Tile.Goal,
+                        _ => throw new FormatException(
+                            $"Invalid grid character '{lines[y][x]}' at row {y + 1}, column {x + 1}.")
+                    };
                 }
             }
+
             return tiles;
         }
     }

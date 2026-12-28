@@ -72,5 +72,37 @@ namespace MSO_Practicum.Test
             var metrics = interpreter.GetMetrics(interpreter.commands);
             Assert.Equal(new List<int> { 3, 2, 2 }, metrics);
         }
+
+        [Fact]
+        public void GetMetrics_ParsedNestedRepeatUntil_CountsDepthAndRepeats()
+        {
+            var interpreter = new Interpreter();
+            var commands = interpreter.InterpretLines(new List<string>
+            {
+                "Repeat 2",
+                "    RepeatUntil WallAhead",
+                "        Move 1"
+            });
+
+            Assert.Equal(new List<int> { 3, 2, 2 },
+                interpreter.GetMetrics(commands));
+        }
+
+        [Theory]
+        [InlineData("Move")]
+        [InlineData("Move abc")]
+        [InlineData("Turn sideways")]
+        [InlineData("Repeat -1")]
+        [InlineData("RepeatUntil WallAhed")]
+        [InlineData("Mvoe 1")]
+        public void InterpretLines_InvalidSyntax_ThrowsFormatException(string line)
+        {
+            var interpreter = new Interpreter();
+
+            var exception = Assert.Throws<FormatException>(() =>
+                interpreter.InterpretLines(new List<string> { line }));
+
+            Assert.Contains("line 1", exception.Message);
+        }
     }
 }

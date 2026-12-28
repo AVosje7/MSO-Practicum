@@ -137,6 +137,11 @@ namespace MSO_Practicum
                 MessageBox.Show(this, ex.Message, "Unable to load program",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+            catch (FormatException ex)
+            {
+                MessageBox.Show(this, ex.Message, "Invalid program file",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }
