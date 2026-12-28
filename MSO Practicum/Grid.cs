@@ -154,6 +154,7 @@ namespace MSO_Practicum
                 }
             }
 
+            // leave a small margin so the image doesn't touch the cell borders
             int padding = cellSize / 20;
             var characterCell = new Rectangle(
                 left + character.position.X * cellSize + padding,
@@ -161,11 +162,14 @@ namespace MSO_Practicum
                 cellSize - 2 * padding,
                 cellSize - 2 * padding);
 
+            // use one scale for both x and y so it keeps its original ratio
             float imageScale = Math.Min(
                 (float)characterCell.Width / characterImage.Width,
                 (float)characterCell.Height / characterImage.Height);
             int imageWidth = (int)(characterImage.Width * imageScale);
             int imageHeight = (int)(characterImage.Height * imageScale);
+
+            // center the image in the cell
             var imageBounds = new Rectangle(
                 characterCell.X + (characterCell.Width - imageWidth) / 2,
                 characterCell.Y + (characterCell.Height - imageHeight) / 2,

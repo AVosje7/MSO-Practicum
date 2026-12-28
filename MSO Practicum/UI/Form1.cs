@@ -13,7 +13,7 @@ namespace MSO_Practicum
             InitializeComponent();
             facade = new Facade();
             FormClosed += Form1_FormClosed;
-            InputBox.TextChanged += InputBox_TextChanged;
+            // InputBox.TextChanged += InputBox_TextChanged;
         }
 
         public void SetInputText(string text)
