@@ -82,36 +82,66 @@ namespace MSO_Practicum
         private Command InterpretLine(String line, List<String> lines, int currentIndex)
         {
             int indentationLevel = IndentationLevel(line);
-            String[] parts = line.Trim().Split(' ');
+            String[] parts = line.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
             String commandName = parts[0];
             switch (commandName)
             {
                 case "Move":
-                    int amount = int.Parse(parts[1]);
+                    if (parts.Length != 2 || !int.TryParse(parts[1], out int amount) || amount < 0)
+                    {
+                        throw new FormatException(
+                            $"Expected 'Move <nonnegative number>' on line {currentIndex + 1}.");
+                    }
                     return new CMove(amount);
                 case "Turn":
+                    if (parts.Length != 2 ||
+                        (parts[1] != "right" && parts[1] != "left"))
+                    {
+                        throw new FormatException(
+                            $"Expected 'Turn right' or 'Turn left' on line {currentIndex + 1}.");
+                    }
+
                     bool clockwise = parts[1] == "right";
                     return new CTurn(clockwise);
                 case "Repeat":
-                    int times = int.Parse(parts[1]);
+                    if (parts.Length != 2 ||
+                        !int.TryParse(parts[1], out int times) ||
+                        times < 0)
+                    {
+                        throw new FormatException(
+                            $"Expected 'Repeat <nonnegative number>' on line {currentIndex + 1}.");
+                    }
+                    
                     CRepeat cRepeat = new CRepeat(times);
                     currentIndex++;
                     while (currentIndex < lines.Count && IndentationLevel(lines[currentIndex]) > indentationLevel)
                     {
                         Command innerCommand = InterpretLine(lines[currentIndex], lines, currentIndex);
-                        if (innerCommand != null)
-                        {
-                            cRepeat.AddCommand(innerCommand);
-                            currentIndex += innerCommand.GetCount();
-                        }
+                        cRepeat.AddCommand(innerCommand);
+                        currentIndex += innerCommand.GetCount();
                     }
                     return cRepeat;
                 case "RepeatUntil":
-                    Condition condition = null;
-                    if (parts[1].Equals("WallAhead"))
-                        condition = new WallCondition();
-                    if (parts[1].Equals("GridEdge"))
-                        condition = new EdgeCondition();
+                    if (parts.Length != 2)
+                    {
+                        throw new FormatException(
+                            $"Expected 'RepeatUntil WallAhead' or 'RepeatUntil GridEdge' on line {currentIndex + 1}.");
+                    }
+
+                    Condition condition;
+                    switch (parts[1])
+                    {
+                        case "WallAhead":
+                            condition = new WallCondition();
+                            break;
+                        case "GridEdge":
+                            condition = new EdgeCondition();
+                            break;
+                        default:
+                            throw new FormatException(
+                                $"Unknown RepeatUntil condition '{parts[1]}' on line {currentIndex + 1}.");
+                    }
+
                     CRepeatUntil cRepeatUntil = new CRepeatUntil(condition);
                     currentIndex++;
                     while (currentIndex < lines.Count && IndentationLevel(lines[currentIndex]) > indentationLevel)
@@ -125,7 +155,9 @@ namespace MSO_Practicum
                     }
                     return cRepeatUntil;
                 default:
-                    return null;
+                    throw new FormatException(
+                        $"Unknown command '{commandName}' on line {currentIndex + 1}."
+                    );
             }
         }
 

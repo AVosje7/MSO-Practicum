@@ -32,6 +32,10 @@ namespace MSO_Practicum
             {
                 SetOutputText(facade.Run(InputBox.Text));
             }
+            catch (FormatException ex)
+            {
+                SetOutputText(ex.Message);
+            }
             catch (ObstacleException ex)
             {
                 SetOutputText(ex.Message + ", Position:" + ex.position);
@@ -45,7 +49,14 @@ namespace MSO_Practicum
 
         private void ButtonMETRICS_Click(object sender, System.EventArgs e)
         {
-            SetOutputText(facade.Metrics(InputBox.Text));
+            try
+            {
+                SetOutputText(facade.Metrics(InputBox.Text));
+            }
+            catch (FormatException ex)
+            {
+                SetOutputText(ex.Message);
+            }
         }
 
         private void GridPanel_Paint_1(object sender, System.Windows.Forms.PaintEventArgs e)
